@@ -65,12 +65,13 @@ Then compare with the base. Read the same check on the base's newest commit, and
 gh api repos/<owner>/<repo>/commits/<sha>/check-runs --jq '.check_runs[] | [.name, .conclusion] | @tsv'
 ```
 
-Each failure is one of four:
+Each failure is one of five:
 
 1. The PR's own fault: it fails on the PR and its log points at code the PR changed, or at a test the change should have updated. Fix it, run the failing test locally where you can, and commit by following the commit skill.
 2. The base was broken and is fixed now: it fails where the PR branched and passes on the base's newest commit. Bring in the base, as above. That alone is the fix.
 3. The base is still broken: it fails on the base's newest commit too, for the same reason. Change nothing for it. The user hears it from your final message, and panopticon sends the PR again once the base passes.
 4. Flaky or the runner's fault: a timeout, a network error, a runner that died, or a test that fails with nothing the PR or the base changed. Run it again once with `gh run rerun <run id> --failed`, and report it. A check that fails the same way twice isn't flaky.
+5. Waiting on people: a check that fails because the PR lacks an approval, a review, a label or a sign-off, such as a review gate. No change to the code passes it. Change nothing for it, and don't rerun it. Say in your final message what it waits for.
 
 A failure you can't place in one of these is reported with what its log says, and left alone.
 
