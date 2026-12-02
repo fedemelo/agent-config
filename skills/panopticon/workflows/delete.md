@@ -26,11 +26,11 @@ A workspace is archived or deleted as one of these:
 
   When the user said yes to deleting several workspaces, queue them in one call, not one call each. A flag applies to every workspace in the call, so put in one call only the workspaces that need the same flags, and run one call per set of flags. When it refuses some of them, report each refusal by workspace, and ask about the flag each one names.
 
-  panopticon also queues deletions itself under the user's standing yes for finished review workspaces (see "Finished review workspaces" in `workflows/reviews.md`). Those end silently when they go through or when the standing yes stops covering them: report only one that gives up, as below.
+  panopticon never queues a deletion itself. With `archive_finished` it queues archiving finished workers in the same queue, shown as `archive` in `deletions` (see `workflows/triage.md`). Those end silently when they go through or when the worker is no longer finished: report only one that gives up, as `archive-abandoned`. The user's yes to delete one of them turns its request into a deletion.
 
   Act only when the inbox says how it ended. Each of these arrives once:
   - `deleted`: tell the user it's gone.
-  - `deleted-elsewhere`: something else deleted it first, such as the standing yes for finished reviews. Tell the user it's gone. Nothing is left to do.
+  - `deleted-elsewhere`: something else deleted it first, such as Dev Spaces once its archive expired. Tell the user it's gone. Nothing is left to do.
   - `deletion-parked`: it waits on the user's answer, and the event says why:
     panopticon opens a decision for it: `discard-work` or `delete-unproposed`, about the workspace. Ask it under the number `decisions --lane <lane> --json` gives it:
     - Work that isn't on GitHub, listed in the event: show the list and ask about `--discard-work`.
