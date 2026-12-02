@@ -37,6 +37,7 @@ INCLUDED = {
 
 NAMED_ONLY = {
     "address-review": "ADDRESS REVIEW GUIDELINES",
+    "are-we-done": "ARE WE DONE GUIDELINES",
     "commit": "COMMIT GUIDELINES",
     "dictation-vocab": "DICTATION VOCAB GUIDELINES",
     "discussion-audit": "DISCUSSION AUDIT GUIDELINES",

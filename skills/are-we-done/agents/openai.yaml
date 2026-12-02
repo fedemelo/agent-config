@@ -1,0 +1,5 @@
+interface:
+  display_name: "Are we done?"
+  short_description: "Say whether this session can be closed and forgotten, or what is still missing"
+policy:
+  allow_implicit_invocation: true
