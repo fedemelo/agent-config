@@ -32,7 +32,7 @@ The reviews session opens on the queue, so the user sees at once what waits for 
   panopticon ask --about <ws> --lane reviews --kind start-review \
     --question "Start the review of <PR title>?" \
     --yes "wake it with its prompt: panopticon send <ws> --wake -- /stage-review <url>" \
-    --no "leave it stopped; triage proposes it for deletion once its PR ends"
+    --no "leave it stopped; panopticon archives it once its PR ends"
   ```
 
   A yes runs `panopticon send <ws> --wake -- /stage-review <url>`.
@@ -43,7 +43,7 @@ A review workspace whose run ended is stopped by panopticon itself, staged or no
 
 A run that staged nothing ends in one of these ways, as its `review-ended` event says:
 
-- Its PR is no longer open, or the user's review is no longer requested: silent. Say nothing; triage deletes it under the standing yes.
+- Its PR is no longer open, or the user's review is no longer requested: silent. Say nothing; panopticon archives it on its own.
 - It found nothing to comment on: report it in one line with its link, "*<PR title>* had nothing to comment on: approve it". Nothing to ask.
 - A pending review of the user's was already on the PR, no comment fit a line of the diff, GitHub made the review public instead of pending, or it stopped without staging or saying why: panopticon opened a `review-again` decision. Brief it under its number from `decisions --lane reviews --json`, saying what stopped it in plain words and what the user has to clear first: submit or discard the pending review, post the unplaced comments by hand, or check the public review on GitHub at once. A yes runs the command its `yes` gives, then `panopticon answer <n> yes`, since `send` records no answer. A no is `panopticon answer <n> no`, and the workspace stays stopped.
 
@@ -60,8 +60,8 @@ A staged review the user hasn't submitted goes stale once anything happens on it
 
 A review request can come through a team the user is in, and the team may agree that someone else takes it. When the user says so about a PR, run `exclude-review` on it without asking. From then on panopticon opens no review workspace for that PR, however often the team is asked again, and never updates a review staged on it. Don't tell the user to remove themselves from the PR's reviewers: there is no need to. Only a request that names the user, not their team, opens a review again. When the new review is ready, say that the user was asked by name on a PR they had left to someone else. Run `include-review` only when the user says they'll review the PR after all.
 
-Excluding a PR leaves what it already has as it is. A staged review still pending on it is the user's, so ask in words whether to discard it. Its workspaces are handled as in "Finished review workspaces": once the PR has no pending review of the user's, they are deleted under the standing yes, or proposed in triage without it.
+Excluding a PR leaves what it already has as it is. A staged review still pending on it is the user's, so ask in words whether to discard it. Its workspaces are handled as in "Finished review workspaces": once the PR has no pending review of the user's, panopticon archives them, or proposes them in triage without `archive_finished`.
 
 ## Finished review workspaces
 
-With `[reviews] delete_finished = true`, the user's standing yes, panopticon deletes a review workspace it created once its review is over: its PR merged or closed, or the review it staged is no longer pending (the user submitted or discarded it) and no pending review of theirs is left on the PR. It does so through the deletion queue with `--discard-work`, and silently: no decision, no notification, no inbox event to report, not even its stopping or going. Don't ask about these workspaces or report them as gone. If the standing yes stops covering one, such as the PR reopening, the deletion ends without a word. Only a deletion that gives up reaches the inbox, once, and is handled as in `workflows/delete.md`. A `review-<n>` workspace the user made by hand is never deleted this way, and triage proposes it as before. Without the key, triage proposes them and asks, as in `workflows/triage.md`.
+With `[triage] archive_finished = true`, panopticon archives a review workspace once its review is over: its PR merged or closed, the user gave it a verdict since the workspace was made, or the review it staged is no longer pending (the user submitted or discarded it), with no pending review of theirs left on the PR. It does so silently, as for every finished worker (see `workflows/triage.md`). Don't ask about these workspaces or report them as archived. Without the key, triage proposes them for deletion and asks, as in `workflows/triage.md`.
