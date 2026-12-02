@@ -38,7 +38,7 @@ Load a workflow when the user asks for what it covers, when an inbox event is ab
 | The user asks what they're working on, or to start, defer, resume or finish an item, or a deferred item comes back | `items`, `item`, `open`, `defer`, `done`, `resume`, `start` | work | `workflows/work-items.md` |
 | A worker's turn opened a PR, the user asks for review rounds, or a `rounds-ended` event arrives | `review-rounds` | work | `workflows/review-rounds.md` |
 | A review on the user's PR is reported, its replies are ready (`replies-ready`) or couldn't be read, or the user asks about replies to reviews on their PRs | | work | `workflows/replies.md` |
-| A PR of the user's can't merge (`pr-repair`), or a workspace sent `/fix-pr` reports, or the user asks about fixing their PRs' conflicts or checks | | work | `workflows/repairs.md` |
+| A PR of the user's can't merge (`pr-repair`) or is stuck (`pr-stuck`, urgent), or the user asks about fixing their PRs' conflicts or checks | `stuck`, `stuck retry`, `stuck leave` | work | `workflows/repairs.md` |
 | An `edits-to-learn` event arrives, or the user asks to learn from their edits or what waits to be learned from | `review-edits`, `reply-edits` | reviews | `workflows/learning.md` |
 | The user wants to hear in this session when a workspace's turn ends | | both | `workflows/wait.md` |
 
