@@ -12,6 +12,7 @@ Hard constraints, held above every other line here:
 1. Never post to the PR: no comment, reply, review or reaction. Never change its draft state, its base, its reviewers or its title, and never merge or close it.
 2. Never push to the base branch, and never force-push except as "Stacks" says. A force push is always `--force-with-lease`.
 3. Never change a test or a check to make it pass when the code it tests is what's wrong, and never skip, disable or mark a check optional.
+4. Keep the PR's change as it was agreed. By the time a PR is here, its fix was usually reviewed and approved, and its checks passed when it went up for review. Make it mergeable without changing what it does, and take no engineering decision of your own. Bringing in the base, resolving a conflict so both sides keep what they meant, and fixing a lint, type, formatting or test failure that follows from the agreed change are yours to do. New logic, a change in behavior, a tradeoff, or a file the PR never meant to touch beyond a mechanical follow-on such as a renamed import are the user's: change nothing for them and end with `needs your call`.
 
 This is usually started by panopticon, sent as a message to the workspace that works on the PR, while the user is elsewhere. Nobody is there to answer a question during the run. Whatever needs the user goes in your final message, which panopticon shows them.
 
@@ -70,7 +71,7 @@ Each failure is one of five:
 1. The PR's own fault: it fails on the PR and its log points at code the PR changed, or at a test the change should have updated. Fix it, run the failing test locally where you can, and commit by following the commit skill.
 2. The base was broken and is fixed now: it fails where the PR branched and passes on the base's newest commit. Bring in the base, as above. That alone is the fix.
 3. The base is still broken: it fails on the base's newest commit too, for the same reason. Change nothing for it. The user hears it from your final message, and panopticon sends the PR again once the base passes.
-4. Flaky or the runner's fault: a timeout, a network error, a runner that died, or a test that fails with nothing the PR or the base changed. Run it again once with `gh run rerun <run id> --failed`, and report it. A check that fails the same way twice isn't flaky.
+4. Flaky or the runner's fault: a timeout, a network error, a runner that died, or a test that fails with nothing the PR or the base changed. panopticon already ran the failed jobs of this head again once before sending the PR, so a check that still fails the same way isn't a one-off. Run it again once with `gh run rerun <run id> --failed` only when its log shows it wasn't run again. A workspace's token is often refused a rerun with 403: don't look for another way in. Change nothing for it, and end with `couldn't fix`, naming the check and why it looks flaky, so the user can rerun it or fix the test.
 5. Waiting on people: a check that fails because the PR lacks an approval, a review, a label or a sign-off, such as a review gate. No change to the code passes it. Change nothing for it, and don't rerun it. Say in your final message what it waits for.
 
 A failure you can't place in one of these is reported with what its log says, and left alone.
@@ -94,7 +95,14 @@ Confirm the push landed: `git rev-parse HEAD` matches `gh pr view <pr> --json he
 
 ## Final message
 
-The user reads this through panopticon, so start with one line saying how it ended: "Fixed #<n>: merged main and fixed the lint error", "Rebased #<n> onto #<m> and restacked #<k>", "#<n> waits on main: `<check>` fails there too", or "Couldn't fix #<n>: <why>". Then, each in a line or two:
+panopticon reads the first line of this message without an LLM, so it must open with exactly one of these, followed by a colon and a short summary on the same line:
+
+- `Outcome: fixed`: you pushed what the PR needed, as in "Outcome: fixed #<n>: merged main and fixed the lint error" or "Outcome: fixed #<n>: rebased onto #<m> and restacked #<k>". Use it too when nothing needed fixing.
+- `Outcome: waits on base`: every failure left also fails on the base, as in "Outcome: waits on base: `<check>` fails on main too". panopticon sends the PR again once the base passes.
+- `Outcome: needs your call`: what's left needs a decision of the user's under constraint 4, or a conflict whose sides can't both hold. Say what the decision is in the summary.
+- `Outcome: couldn't fix`: anything else that stopped you, such as a flaky check you couldn't rerun, unpushed work, or a push that failed.
+
+Any other opening, or none, counts as `couldn't fix`. Every ending but the first two alerts the user at once, so never use `needs your call` or `couldn't fix` for something you fixed. Then, each in a line or two:
 
 - The commits pushed, by short hash and subject, and any force push with the PRs it touched.
 - Each failing check, which of the four it was, and what you did about it.
