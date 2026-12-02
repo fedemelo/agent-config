@@ -20,6 +20,17 @@ gh api repos/<owner>/<repo>/pulls/<n>/reviews --paginate --jq '.[] | select(.sta
 
 1. The PR isn't `OPEN`: stop and say so.
 2. A pending review exists: stop and give its URL. GitHub allows one per person per PR, and it may hold comments the user already wrote by hand. They submit or discard it, then run this again. `rewrite` and `update` work on that review instead, and skip everything up to their own sections.
+3. Only when panopticon started this run, which it does as the session's first message, exactly `/stage-review <url>`, in a devspaces workspace: check that the user's review is still requested. A user who runs this by hand wants the review whether or not anyone asked for it, so skip this check then.
+
+   ```sh
+   gh pr view <pr> --json reviewRequests --jq '.reviewRequests[] | .login // .slug'
+   gh api user --jq .login
+   gh api user/teams --paginate --jq '.[] | .slug'
+   ```
+
+   The review is still requested when the list names the user's login, or the slug of a team they are in. When it names neither, stop and say so. When the teams can't be read, take the review as still requested.
+
+Each stop above, other than for `rewrite` and `update`, ends the run without staging, so its reply opens with an `Outcome:` line (see "When nothing is staged").
 
 ## The review to stage
 
@@ -28,6 +39,28 @@ The review is the most recent output of the [[local-review]] skill in this sessi
 A review in this session written in an older format, with no `Line number:` field or no `Commit:` line, is staged all the same: work out what is missing as the steps below say, from the diff at the PR's current head.
 
 The commit is the review's `Commit:` line, since its line numbers describe that commit. If the PR's head has moved on since, say so in the report, because GitHub will mark comments on lines that changed since as outdated.
+
+## When nothing is staged
+
+panopticon reads how a run that staged nothing ended from the start of its last reply, without a model. So the last reply of such a run opens with exactly one of these lines, with nothing before it and no formatting, and then says the rest:
+
+```
+Outcome: pr closed
+Outcome: not requested
+Outcome: nothing to comment
+Outcome: pending review exists
+Outcome: nothing placeable
+Outcome: review not pending
+```
+
+1. `pr closed`: the PR isn't `OPEN`.
+2. `not requested`: the user's review is no longer requested.
+3. `nothing to comment`: the local review has no finding and no reply to stage. Create no review: an empty pending review is one the user would have to discard. Give the verdict after the line.
+4. `pending review exists`: a pending review of the user's was already on the PR. Give its URL after the line.
+5. `nothing placeable`: no finding and no reply could be staged, since none fit a line of the diff or a thread. Create no review, and give every finding in full after the line, so the user can post them by hand.
+6. `review not pending`: GitHub came back with a state other than `PENDING`, so the review is visible to the PR's author. Say so first after the line.
+
+A run that staged a review needs no line: panopticon learns it from GitHub. Any other way of stopping before staging, such as a command that fails, gets no line either, and panopticon takes it as a run that broke and asks the user. `rewrite` and `update` never open with a line.
 
 ## Placing each comment
 
@@ -62,7 +95,7 @@ Write the request to a file outside the repo and send it. Leave out `event` and 
 gh api -X POST repos/<owner>/<repo>/pulls/<n>/reviews --input <file> --jq '{state, html_url, node_id}'
 ```
 
-The state must come back `PENDING`. If anything else comes back, stop and report it, since the review is then visible to the PR's author. Send `"comments": []` when the review has only replies.
+The state must come back `PENDING`. If anything else comes back, stop and report it, opening the reply with `Outcome: review not pending`, since the review is then visible to the PR's author. Send `"comments": []` when the review has only replies.
 
 Then add each reply to the thread holding the comment its `Reply to:` names. Find the thread's id:
 
