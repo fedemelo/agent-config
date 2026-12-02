@@ -4,6 +4,7 @@
 | --- | --- |
 | `panopticon reviews [--json]` | The review queue: each staged review waiting on the user, and each review workspace that hasn't staged one yet, with how it stands. Changes nothing |
 | `panopticon reviews open` | Opens the PR of each staged review that no Chrome tab shows. Prints what it opened as JSON |
+| `panopticon reviews watch` | The reviews tab's live view, for a pane beside this session: the staged reviews' links, then the review workspaces that staged nothing, then the reviews lane's decisions, with no titles. Runs until killed. Give it to the user to run; never run it here |
 | `panopticon refresh-review <repo>#<n>` | Only when the user asks: bring the staged review in line with its PR now, without waiting for the PR to go quiet |
 | `panopticon exclude-review <owner>/<repo>#<n>` | The user left the PR's review to someone else: requests through a team open no review for it again, and its staged review is never updated |
 | `panopticon include-review <owner>/<repo>#<n>`, `excluded-reviews` | Take an excluded PR's review back; list the excluded PRs |
@@ -23,7 +24,7 @@ When the user finds a staged review too hard to read, send `/stage-review rewrit
 The reviews session opens on the queue, so the user sees at once what waits for them, and shows it again whenever they ask what reviews are pending. Run `panopticon reviews --json`, then `panopticon reviews open`, without asking, so each staged review's PR is open in a tab. Report the queue in one short block, newest first. When it is empty, say in a line that no review waits on them:
 
 - Staged: one line per review, "the review of *<PR title>* is ready", with its link, and say its PR is open in a tab (`opened` or `already_open`). Report each entry in `warnings` in a line, such as tabs that couldn't be opened.
-- Not staged, each PR by its title, with its state in plain words: running, waiting (it runs idle with nothing staged, so it may be asking something; read it), never ran, or stopped without staging.
+- Not staged, each PR by its title, with its state in plain words: running, waiting (it runs idle with nothing staged, so it may be asking something; read it), never ran, stopped without staging, or how its run ended (see "A review that ended without staging"). One that found nothing to comment on goes with the staged ones: "*<PR title>* had nothing to comment on: approve it", with its link.
 - A staged review with `updating` is being brought in line with its PR: say so in the same line, with what changed (`updating`), so the user waits for it before editing. Ask nothing.
 - A review that never ran gets a decision, asked under the number it prints:
 
@@ -34,7 +35,17 @@ The reviews session opens on the queue, so the user sees at once what waits for 
     --no "leave it stopped; triage proposes it for deletion once its PR ends"
   ```
 
-  A yes runs `panopticon send <ws> --wake -- /stage-review <url>`. A review that stopped without staging can't be read while stopped: say so, and ask in words whether to start it the same way.
+  A yes runs `panopticon send <ws> --wake -- /stage-review <url>`.
+
+## A review that ended without staging
+
+A review workspace whose run ended is stopped by panopticon itself, staged or not, so its place under Dev Spaces' limit is free. Never report a review workspace stopping, and never ask whether to archive one: panopticon opens no such decision, and Dev Spaces archives it on its own.
+
+A run that staged nothing ends in one of these ways, as its `review-ended` event says:
+
+- Its PR is no longer open, or the user's review is no longer requested: silent. Say nothing; triage deletes it under the standing yes.
+- It found nothing to comment on: report it in one line with its link, "*<PR title>* had nothing to comment on: approve it". Nothing to ask.
+- A pending review of the user's was already on the PR, no comment fit a line of the diff, GitHub made the review public instead of pending, or it stopped without staging or saying why: panopticon opened a `review-again` decision. Brief it under its number from `decisions --lane reviews --json`, saying what stopped it in plain words and what the user has to clear first: submit or discard the pending review, post the unplaced comments by hand, or check the public review on GitHub at once. A yes runs the command its `yes` gives, then `panopticon answer <n> yes`, since `send` records no answer. A no is `panopticon answer <n> no`, and the workspace stays stopped.
 
 ## Stale staged reviews
 
