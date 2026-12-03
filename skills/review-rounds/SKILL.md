@@ -1,6 +1,6 @@
 ---
 name: review-rounds
-description: Runs a PR through rounds of review and addressing until a review approves it or five rounds are spent, with every review written by a separate agent that knows nothing about the earlier rounds. Hands each review to the address-review skill, which fixes the real findings and pushes, ends every run with a comment-hygiene pass over the code the PR touches, and hands back the replies and anything left.
+description: Runs a PR through rounds of review and addressing until a review approves it or five rounds are spent, with every review written by a separate agent that knows nothing about the earlier rounds. Hands each review to the address-review skill, which fixes the real findings and pushes, ends every run with a comment-hygiene pass over the code the PR touches, and hands back the replies and anything left. With `check` first, runs one such review of a PR that reviewers already read, and changes nothing.
 disable-model-invocation: true
 ---
 
@@ -15,6 +15,8 @@ Nothing here is ever posted to the PR, by you or by any agent you spawn. No comm
 ## Which PR
 
 Load the [[pr-target]] skill and resolve it by that rule. Pass the number to every agent from then on, so none of them resolves the target again.
+
+When the arguments open with the word `check`, the PR follows it, and the run is a check rather than rounds: see "A check".
 
 ## Before the first round
 
@@ -107,18 +109,29 @@ Then confirm the working tree is clean and the push landed, exactly as after an 
 
 One case skips it. If an addressing pass broke the clean-tree contract, the run is already stopped and stays stopped: a comment pass would commit on top of a tree holding changes that are not yours.
 
+## A check
+
+panopticon sends `/review-rounds check <pr>` when a PR the rounds approved changed since, and reviewers are already on it. The rounds would push under them, so a check reads and never writes: one review in a clean context, then the report. Nothing is addressed, committed, pushed or posted, and no comment pass runs.
+
+1. Run only the first check of "Before the first round", the clean tree on the head branch, so the reviewer reads the code the PR holds, and make the directory of the fourth. Skip the check for reviewers, since they are why this is a check, and skip reading the address-review instructions, since nothing is addressed.
+2. Read the head the review will read, with `gh pr view <pr> --json headRefOid`, and confirm the local head matches it.
+3. Spawn one reviewer exactly as step 1 of "The round" says, with the same prompt, and write its review to `<dir>/review-1.md` as step 2 says.
+4. Read the verdict and report. An APPROVE opens the report with `Outcome: check approved at <sha>`, the head from step 2. COMMENT or REQUEST CHANGES opens it with `Outcome: check not approved`. A check that fails, or a head that moved, opens it with `Outcome: check not approved` too, followed by what went wrong.
+
+Then the review, verbatim, and the path to `<dir>/review-1.md`. The user decides what to do with the findings: the PR is in its reviewers' hands.
+
 ## What to report
 
-The report opens with one line that says how the run ended. Nothing comes before it, and it has no formatting. It takes exactly one of these forms, with the round as a number:
+The report opens with one line that says how the run ended. Nothing comes before it, and it has no formatting. It takes exactly one of these forms, with the round as a number and the head as the full SHA:
 
 ```
-Outcome: approved in round <n>
+Outcome: approved in round <n> at <sha>
 Outcome: not approved after <n> rounds
 Outcome: stopped with a question in round <n>
 Outcome: stopped early
 ```
 
-An approval in any round is the first. COMMENT or REQUEST CHANGES in round 5 is the second. A blocking question is the third. Anything else that ends the run without an approval is the fourth: a check before the first round that fails, a pass that breaks the clean tree, or the single pass when reviewers were already on the PR and its review didn't approve. panopticon reads this line without a model, and it keeps only the start of the reply, so the line goes first.
+An approval in any round is the first, naming the head the run left the branch on once every push landed, the comment pass's included: `git rev-parse HEAD`, after confirming it matches `gh pr view <pr> --json headRefOid`. panopticon keeps that head as what the approval covers, and reviews the PR again when it changes. COMMENT or REQUEST CHANGES in round 5 is the second. A blocking question is the third. Anything else that ends the run without an approval is the fourth: a check before the first round that fails, a pass that breaks the clean tree, or the single pass when reviewers were already on the PR and its review didn't approve. panopticon reads this line without a model, and it keeps only the start of the reply, so the line goes first.
 
 Then, when this session also did the work the PR holds, as when panopticon starts the rounds in the workspace that opened the PR, one line on what the user asked for and the PR it went into, so the report reads as the end of the job. Then:
 
