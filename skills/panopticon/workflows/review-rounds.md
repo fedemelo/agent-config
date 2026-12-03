@@ -3,6 +3,7 @@
 | Command | What it does |
 | --- | --- |
 | `panopticon review-rounds <pr> [--again]` | Starts review rounds on a PR, as its URL or `owner/name#number`, in the workspace that opened it, or in a new workspace when none of the user's did: fresh agents review and address it until a review approves it or five rounds are spent. Nothing is posted to the PR. `--again` starts another run though the last one ended without an approval |
+| `panopticon rounds [--json]` | Where review rounds leave each of the user's open PRs that had them: approved at its current head, approved with a new head the next tick judges, changed since its approval and what happens next, running, stopped with a question, or ended without approval |
 
 Every PR a worker opens goes through review rounds before the user hears of the work, and the user never asks for it. A tick starts them on its own: once the turn that opened a PR is over, it sends `/review-rounds <url>` to the workspace that opened it, which already holds the branch, and silences that turn's `finished` event. The turn that reports the outcome is silenced too, so the `rounds-ended` event is the user's first and only word of the finished job.
 
@@ -24,3 +25,15 @@ Then, by outcome:
 - Not approved, stopped early without an approval, or an outcome that couldn't be read: it's the user's call. panopticon opens a `rounds-again` decision about the PR: ask it under its number from `decisions --lane work --json`. A yes runs `review-rounds <pr> --again`, and a no runs `panopticon continue <ws>`. Offer to read the report with `panopticon read`. For a `rounds-<n>` workspace, keeping, archiving or deleting it instead are choices you open with `panopticon ask --about <ws> --lane work` (`workflows/triage.md`, `workflows/delete.md`), and until the user answers, triage proposes nothing for it.
 - Stopped with a question: panopticon opens a `rounds-question` decision about the PR. Put the question to the user under its number, and forward their answer in their own words with `panopticon send --quote`, as under "Sending" in `SKILL.md`.
 - The outcome couldn't be read: read the transcript, and tell the user how the run ended, under its `rounds-again` decision.
+
+## When an approved PR changes
+
+An approval covers the code the rounds read. Each tick follows every approved PR: a push that leaves the PR's diff as it was, such as bringing in the base, keeps the approval, and so do pushes from a turn panopticon started on the PR, addressing a review or fixing it. Any other change makes it stale, and an `approval-stale` event says what happens next:
+
+- Nobody reviews the PR yet: review rounds run on it again in the workspace that opened it, and their `rounds-ended` event follows as above.
+- Reviewers are on it: the rounds would push under them, so that workspace runs `/review-rounds check <url>`, one fresh review that changes nothing. Its `rounds-ended` event says whether it approved the change. One that didn't opens no decision: tell the user, offer to read the review with `panopticon read`, and leave the findings to them.
+- No workspace of the user's opened it: nothing runs. Offer `panopticon review-rounds <pr>`.
+
+Notify an `approval-stale` event with `--open <link>`, and tell the user which PR changed and what runs on it. Never start rounds or a check on it yourself: the tick does.
+
+When a work session starts, run `panopticon rounds` after the inbox, and bring up only the PRs whose standing is `stale` or `not-approved`, unless the user asks for the rest.
