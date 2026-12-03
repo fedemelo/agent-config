@@ -1,6 +1,6 @@
 ---
 name: fix-pr
-description: Makes one of your PRs mergeable again. Resolves conflicts with its base, fixes the failing checks that are the PR's own fault, brings in the base when the base has since fixed a failure, and leaves the PR alone while the base is still broken. Merges the base in, except in a stack of PRs, where it rebases and restacks the PRs above. Takes the PR's URL or number, defaulting to the current branch's PR.
+description: Makes one of your PRs mergeable again. Resolves conflicts with its base, fixes the failing checks that are the PR's own fault, brings in the base when the base has since fixed a failure, and leaves the PR alone while the base is still broken. Merges the base in, except in a stack of PRs, where it rebases and restacks the PRs above. Takes the PR's URL or number, defaulting to the current branch's PR, and `--before-review` when the user hasn't seen the PR yet, which lets the fix change its logic and ask for another review.
 disable-model-invocation: true
 audience: user
 ---
@@ -12,9 +12,17 @@ Hard constraints, held above every other line here:
 1. Never post to the PR: no comment, reply, review or reaction. Never change its draft state, its base, its reviewers or its title, and never merge or close it.
 2. Never push to the base branch, and never force-push except as "Stacks" says. A force push is always `--force-with-lease`.
 3. Never change a test or a check to make it pass when the code it tests is what's wrong, and never skip, disable or mark a check optional.
-4. Keep the PR's change as it was agreed. By the time a PR is here, its fix was usually reviewed and approved, and its checks passed when it went up for review. Make it mergeable without changing what it does, and take no engineering decision of your own. Bringing in the base, resolving a conflict so both sides keep what they meant, and fixing a lint, type, formatting or test failure that follows from the agreed change are yours to do. New logic, a change in behavior, a tradeoff, or a file the PR never meant to touch beyond a mechanical follow-on such as a renamed import are the user's: change nothing for them and end with `needs your call`.
+4. Keep the PR's change as it was agreed. By the time a PR is here, its fix was usually reviewed and approved, and its checks passed when it went up for review. Make it mergeable without changing what it does, and take no engineering decision of your own. Bringing in the base, resolving a conflict so both sides keep what they meant, and fixing a lint, type, formatting or test failure that follows from the agreed change are yours to do. New logic, a change in behavior, a tradeoff, or a file the PR never meant to touch beyond a mechanical follow-on such as a renamed import are the user's: change nothing for them and end with `needs your call`. With `--before-review`, "Before the user's review" loosens this.
 
 This is usually started by panopticon, sent as a message to the workspace that works on the PR, while the user is elsewhere. Nobody is there to answer a question during the run. Whatever needs the user goes in your final message, which panopticon shows them.
+
+## Before the user's review
+
+panopticon passes `--before-review` when review rounds approved the PR and the user hasn't seen it yet: panopticon tells them only once the PR's checks pass. Nothing is agreed with a person yet, so a fix may change the PR's logic, as long as the PR still does what it set out to do. The change is reviewed again instead of going to the user.
+
+- Fix a failure even when the fix changes behavior, such as a test that caught a real bug in the change, or code the base changed under it. Keep the change as small as the failure allows, and stay within the PR's purpose.
+- Then judge whether review rounds should see it again. A fix a reviewer of the PR would want to read, such as changed logic, a new branch, a different approach or a new tradeoff, needs another review: end with `fixed, review again`. A mechanical fix, as the rules above allow without this flag, doesn't: end with `fixed`. panopticon starts the rounds again in this workspace on `fixed, review again`, and tells the user only once they approve and the checks pass.
+- What still isn't yours: a fix that changes what the PR is for, drops part of it, or picks between options only the user can weigh. End with `needs your call`, as without the flag.
 
 ## Which PR
 
@@ -98,11 +106,12 @@ Confirm the push landed: `git rev-parse HEAD` matches `gh pr view <pr> --json he
 panopticon reads the first line of this message without an LLM, so it must open with exactly one of these, followed by a colon and a short summary on the same line:
 
 - `Outcome: fixed`: you pushed what the PR needed, as in "Outcome: fixed #<n>: merged main and fixed the lint error" or "Outcome: fixed #<n>: rebased onto #<m> and restacked #<k>". Use it too when nothing needed fixing.
+- `Outcome: fixed, review again`: only with `--before-review`, you pushed a fix that changed the PR's logic enough that review rounds should see it, as in "Outcome: fixed, review again #<n>: the retry now backs off, since the test caught it retrying forever". Say what changed in the logic and why.
 - `Outcome: waits on base`: every failure left also fails on the base, as in "Outcome: waits on base: `<check>` fails on main too". panopticon sends the PR again once the base passes.
 - `Outcome: needs your call`: what's left needs a decision of the user's under constraint 4, or a conflict whose sides can't both hold. Say what the decision is in the summary.
 - `Outcome: couldn't fix`: anything else that stopped you, such as a flaky check you couldn't rerun, unpushed work, or a push that failed.
 
-Any other opening, or none, counts as `couldn't fix`. Every ending but the first two alerts the user at once, so never use `needs your call` or `couldn't fix` for something you fixed. Then, each in a line or two:
+Any other opening, or none, counts as `couldn't fix`. Every ending but the first three alerts the user at once, so never use `needs your call` or `couldn't fix` for something you fixed. Then, each in a line or two:
 
 - The commits pushed, by short hash and subject, and any force push with the PRs it touched.
 - Each failing check, which of the four it was, and what you did about it.
