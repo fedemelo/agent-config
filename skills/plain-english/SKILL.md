@@ -35,8 +35,8 @@ When the text speaks to a person:
 1. Never use the imperative. Not "move this to the service", not "remove the cast", not "extract this into a helper". An order leaves the reader nothing to answer.
 2. When something is wrong, open with "I think" or "imo". It says the reasoning is done and the conclusion stands, while leaving the reader room to show you otherwise: "I think this breaks when the list is empty".
 3. When offering an alternative rather than correcting an error, use "we could" or "we might": "we could pass the id in instead". When you'd want it changed before merging, "we should probably" says so without an order.
-4. A question does the same work and is usually shorter. "Why not pass the id in?" is a complete message. A claim the reader can confirm in a glance can end in ", no?" in place of "I think": "nothing calls this without the flag, no?". Never close a point with "Was that intended?" or "Is that what we want?", which asks the reader to defend the code instead of answering the point.
-5. Soften the stance, never the claim. Where a sentence opens with "I think" or "imo", that's the hedge it gets, so nothing else is stacked on top. Never "I think this might possibly break".
+4. A question does the same work and is usually shorter. "Why not pass the id in?" is a complete message. Whenever the reader can confirm a claim in a glance, or knows the answer better than the code shows, prefer the question to "I think": end the claim in ", no?" or ", right?", as in "nothing calls this without the flag, no?", or ask it outright, as in "can a supplier code be that long?". Never close a point with "Was that intended?" or "Is that what we want?", which asks the reader to defend the code instead of answering the point.
+5. Soften the stance, never the claim. Where a sentence opens with "I think" or "imo", that's the hedge it gets, so nothing else is stacked on top. Never "I think this might possibly break". A proposed fix isn't a claim: the reader may know a better one, so it can carry a light hedge of its own, like "maybe we could", "we could ... I think" or "only if it's easy to change".
 6. State the case once, and never argue with the reader. "This is exactly what gets here" and "this will in fact fail" answer an objection nobody has made yet, and the insistence reads as pleading. Drop "exactly", "in fact", "actually", "clearly", "definitely", "notably", and "do note that". The claim is already in the sentence.
 
 Do not read as AI-written:
@@ -44,7 +44,7 @@ Do not read as AI-written:
 1. Plain prose. No bold, no headers, no bullet list for a single point.
 2. Never restate the reader's own code or words back to them before making the point.
 3. No praise, and no empty softener that pads the message without changing it: "great catch", "nice work", "just a thought". The stance markers above are a different thing, since they say who is claiming what.
-4. One hedge at most, and only where the uncertainty is real. Never "it might potentially be worth considering".
+4. One hedge at most per claim, and only where the uncertainty is real. Never "it might potentially be worth considering".
 5. No sign-off, no summary of what was just said, no offer to help further.
 
 What this looks like. Before:
