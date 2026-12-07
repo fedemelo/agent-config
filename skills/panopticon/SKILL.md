@@ -56,7 +56,7 @@ These are the commands this file covers. Each command a workflow owns is describ
 | `panopticon read <ws> [--transcript <path>] [--records <n>]` | The conversation text of the newest transcript, or of the one named. Prints the path it chose on stderr |
 | `panopticon transcripts <ws>` | Every transcript path, newest first |
 | `panopticon screen <ws> [--lines <n>]` | The bottom of the agent's terminal |
-| `panopticon send <ws> [--wake] -- <message>` | Queues a message. With no message, it reads stdin. `--wake` starts a stopped review with its prompt, or with no room leaves it waiting for room with the message queued |
+| `panopticon send <ws> [--wake] -- <message>` | Queues a message. With no message, it reads stdin. `--wake` starts a stopped review with its prompt, or with no room leaves it waiting for room, with panopticon holding the message until a tick starts it |
 | `panopticon send <ws> --quote <ref> [--paste <n>] [--from <text>] [--to <text> \| --until <text>] [--dry-run] [-- <note> \| -]` | Queues the user's own words from this session's transcript, after your note, unchanged (see "Sending") |
 | `panopticon said [--last <n>]` | The user's last messages in this session, each with the id `--quote` takes |
 | `panopticon inbox --lane <lane> [--peek] [--json]` | What changed in this lane since it was last read: turns that finished or need attention, workspaces that stopped or went away, each with the agent's last words, plus what the GitHub rules did. Marks them read unless `--peek` |
@@ -138,7 +138,7 @@ Write the message yourself when the user asks you to, or when they tell you in a
   ```
 
 - Put `--` before a message given as an argument, so a message that starts with `-` isn't read as an option.
-- `send` refuses a workspace that isn't running, because sending starts it. When the user asked you to send to it, wake it first with `panopticon wake <ws>`, as `workflows/bootstrap.md` describes, then send. Pass `--wake` to `send` only to start a review with its prompt, as `workflows/reviews.md` says. With no room, the message waits in its queue and the review waits for room, as `workflows/room.md` describes.
+- `send` refuses a workspace that isn't running, because sending starts it. When the user asked you to send to it, wake it first with `panopticon wake <ws>`, as `workflows/bootstrap.md` describes, then send. Pass `--wake` to `send` only to start a review with its prompt, as `workflows/reviews.md` says. With no room, the review waits for room and panopticon holds the message, sending it when a tick starts the review, as `workflows/room.md` describes.
 
 A successful send means queued, not delivered or done. Never send again because a reply is slow.
 

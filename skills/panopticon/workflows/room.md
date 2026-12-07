@@ -6,7 +6,7 @@
 | `panopticon stop <ws> --for <pending start>` | Stops a running workspace to make room for that start, which a tick then starts. Refuses one whose agent works or that has messages queued |
 | `panopticon focus [<group>...]`, `focus --clear` | The main lines of work, most important first, by topic group. With groups, puts them in place of the list |
 
-Dev Spaces runs at most 10 of the user's workspaces at once, and only running ones count. Room is freed only when a start needs it: a review request, a repair, review rounds, a wake, a new item. A start that finds no room waits as a pending start, and each tick starts it once there is room.
+Dev Spaces runs at most 10 of the user's workspaces at once, and only running ones count. Room is freed only when a start needs it: a review request, a repair, review rounds, a wake, a new item. A start that finds no room waits as a pending start, and each tick starts it once there is room. A message sent to it meanwhile is held by panopticon, counted in its `messages_held`, and sent when it starts, since Dev Spaces refuses rather than queues one at the limit. Never send it again.
 
 Ticks free room themselves when nothing is lost: they stop a workspace whose work is finished or set aside, and say so with a `stopped-for-room` event. Tell the user in one line what was stopped and what for. Never ask about those.
 
