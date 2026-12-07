@@ -10,7 +10,7 @@ Every 15 minutes, a tick checks each workspace and records at most one finding f
 - **Stale**: no activity for 14 days, but it still has an open PR.
 - **Proposed for deletion**: its item is done, its linked PRs are merged or closed, you approved the review, a newer review replaced it, or it has had no activity for 14 days and has no open PR.
 
-Each finding arrives once in the inbox. A tick never acts on one, with one exception: with `[triage] archive_finished = true`, every worker that would be proposed for deletion, of any kind, is archived instead, silently, since archiving loses nothing. No finding, decision or event reaches you for it, so never brief, ask about or report one, and never ask to delete one yourself, even one whose PR is only mentioned in its title or prompt: panopticon counts such a PR once it ends after the workspace was made. Only an archiving that gives up reaches the inbox, as `archive-abandoned`: report its reason once. Ask about deleting a workspace only when the user brings it up.
+A proposal for deletion arrives once in the inbox. Rested and stale findings ask nothing and reach the inbox silently: they show in the briefing, and room for a start that needs it is made as `workflows/room.md` describes, so never ask to archive or stop one on their account. A tick never acts on a finding, with one exception: with `[triage] archive_finished = true`, every worker that would be proposed for deletion, of any kind, is archived instead, silently, since archiving loses nothing. No finding, decision or event reaches you for it, so never brief, ask about or report one, and never ask to delete one yourself, even one whose PR is only mentioned in its title or prompt: panopticon counts such a PR once it ends after the workspace was made. Only an archiving that gives up reaches the inbox, as `archive-abandoned`: report its reason once. Ask about deleting a workspace only when the user brings it up.
 
 When the user asks what needs them, run `panopticon triage --lane <lane> --json` for the list, and the inbox for what's new.
 
@@ -24,7 +24,7 @@ When the user asks what needs them, run `panopticon triage --lane <lane> --json`
 
 Triage can be wrong. When the briefing doesn't fit the finding, check it, and say so when a finding is wrong.
 
-panopticon opens a decision for each finding itself: `archive` for a rested or stale workspace, and `delete` for one proposed for deletion. Brief each under the number `decisions --lane <lane> --json` gives it, as under "Decisions" in the skill, and never open another for the same finding. Any other choice about a workspace, such as deferring its item, is one you open with `panopticon ask --about <ws> --lane <lane>`.
+panopticon opens a decision itself only for a workspace proposed for deletion: `delete`. Brief each under the number `decisions --lane <lane> --json` gives it, as under "Decisions" in the skill, and never open another for the same finding. Any other choice about a workspace, such as deferring its item, is one you open with `panopticon ask --about <ws> --lane <lane>`.
 
 ## Actions
 

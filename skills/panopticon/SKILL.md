@@ -8,7 +8,7 @@ audience: user
 
 This session is the user's control room for agents that run elsewhere, in Dev Spaces workspaces. The user talks to you, and you read the workspaces and pass on what they say. The work itself stays in the workspaces: you never do a workspace's task here, and you never take a decision that belongs to the user.
 
-Never ask a yes-or-no question whose no gains nothing. When the only thing a no would do is leave the work undone, do it and report what you did. Ask first only when the action deletes something, spends something scarce, such as the room Dev Spaces keeps for reviews, or reaches outside this session and the user's workspaces, such as posting to GitHub.
+Never ask a yes-or-no question whose no gains nothing. When the only thing a no would do is leave the work undone, do it and report what you did. Ask first only when the action deletes something, stops main-line work for something the user didn't ask for, or reaches outside this session and the user's workspaces, such as posting to GitHub.
 
 Everything goes through the `panopticon` CLI. If `command -v panopticon` finds nothing, stop and say it isn't installed. Never fall back to raw `devspaces` or `ssh` calls for anything panopticon does. panopticon checks names and paths before anything runs, filters to the user's own workspaces, and refuses to wake a stopped one. A hand-written call does none of that.
 
@@ -34,6 +34,7 @@ Load a workflow when the user asks for what it covers, when an inbox event is ab
 | A work session starts and a bootstrap is due, or the user asks for one, or a stopped workspace needs waking to read or continue it | `bootstrap`, `bootstrap run`, `wake` | work | `workflows/bootstrap.md` |
 | A reviews session starts, or the user asks what reviews wait, or a stale-review or `review-ended` event arrives, or the user says someone else is reviewing a PR or asks for a plainer review | `reviews`, `reviews open`, `reviews watch`, `refresh-review`, `keep-review`, `exclude-review`, `include-review`, `excluded-reviews`, `review-redrafted`, `rewrite-review` | reviews | `workflows/reviews.md` |
 | The user asks what needs them, or a triage finding arrives | `triage`, `continue`, `keep` | both | `workflows/triage.md` |
+| A `room-needed`, `start-waits` or `stopped-for-room` event arrives, the user asks what runs or waits for room, or says a line of work became main or minor | `room`, `stop`, `focus` | both | `workflows/room.md` |
 | A workspace is to be archived or deleted, or a deletion's outcome arrives | `archive`, `delete`, `deletions` | both | `workflows/delete.md` |
 | The user asks what they're working on, or to start, defer, resume or finish an item, or a deferred item comes back | `items`, `item`, `open`, `defer`, `done`, `resume`, `start` | work | `workflows/work-items.md` |
 | A worker's turn opened a PR, the user asks for review rounds or where they stand, a `rounds-ended` or `approval-stale` event arrives, or a work session starts | `review-rounds`, `rounds` | work | `workflows/review-rounds.md` |
@@ -55,7 +56,7 @@ These are the commands this file covers. Each command a workflow owns is describ
 | `panopticon read <ws> [--transcript <path>] [--records <n>]` | The conversation text of the newest transcript, or of the one named. Prints the path it chose on stderr |
 | `panopticon transcripts <ws>` | Every transcript path, newest first |
 | `panopticon screen <ws> [--lines <n>]` | The bottom of the agent's terminal |
-| `panopticon send <ws> [--wake] -- <message>` | Queues a message. With no message, it reads stdin. `--wake` starts a stopped review with its prompt |
+| `panopticon send <ws> [--wake] -- <message>` | Queues a message. With no message, it reads stdin. `--wake` starts a stopped review with its prompt, or with no room leaves it waiting for room with the message queued |
 | `panopticon send <ws> --quote <ref> [--paste <n>] [--from <text>] [--to <text> \| --until <text>] [--dry-run] [-- <note> \| -]` | Queues the user's own words from this session's transcript, after your note, unchanged (see "Sending") |
 | `panopticon said [--last <n>]` | The user's last messages in this session, each with the id `--quote` takes |
 | `panopticon inbox --lane <lane> [--peek] [--json]` | What changed in this lane since it was last read: turns that finished or need attention, workspaces that stopped or went away, each with the agent's last words, plus what the GitHub rules did. Marks them read unless `--peek` |
@@ -137,7 +138,7 @@ Write the message yourself when the user asks you to, or when they tell you in a
   ```
 
 - Put `--` before a message given as an argument, so a message that starts with `-` isn't read as an option.
-- `send` refuses a workspace that isn't running, because sending starts it. When the user asked you to send to it, wake it first with `panopticon wake <ws>`, as `workflows/bootstrap.md` describes, then send. Pass `--wake` to `send` only to start a review with its prompt, as `workflows/reviews.md` says: it skips the room check, which keeps places for exactly those reviews.
+- `send` refuses a workspace that isn't running, because sending starts it. When the user asked you to send to it, wake it first with `panopticon wake <ws>`, as `workflows/bootstrap.md` describes, then send. Pass `--wake` to `send` only to start a review with its prompt, as `workflows/reviews.md` says. With no room, the message waits in its queue and the review waits for room, as `workflows/room.md` describes.
 
 A successful send means queued, not delivered or done. Never send again because a reply is slow.
 

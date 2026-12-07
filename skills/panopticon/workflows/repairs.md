@@ -2,7 +2,7 @@
 
 With a `my-pr-unhealthy` rule that has `do = "repair"`, each of the user's open PRs that conflicts with its base, or fails a check its base passes, goes to the workspace that works on it as `/fix-pr <url>`. Before that, the tick runs the PR's failed GitHub Actions jobs again once per head, in case they were flaky. Drafts count too. That workspace resolves the conflicts, fixes the failures that are the PR's own, brings in the base when the base fixed one, and pushes. It merges the base in, or rebases and restacks when the PR is in a stack. You never do any of that yourself.
 
-The tick holds a PR back on its own while its checks still run, while every check failing on it fails on its base too (for up to 2 hours), or while a lower PR of its stack can't merge. A sleeping workspace is woken only into the room left after the places kept for reviews. One that would take a kept place is held for the `wake-into-reserve` decision, which `workflows/bootstrap.md` covers. Once the user says yes and it's woken, the next run sends it the PR.
+The tick holds a PR back on its own while its checks still run, while every check failing on it fails on its base too (for up to 2 hours), or while a lower PR of its stack can't merge. A sleeping workspace is woken only when there is room under Dev Spaces' limit. Otherwise it waits for room as a pending start, which `workflows/room.md` covers, and the next run after it starts sends it the PR.
 
 What reaches you:
 
