@@ -1,0 +1,5 @@
+interface:
+  display_name: "Open Panopticon"
+  short_description: "Open panopticon's lanes in herdr, each session beside its feed"
+policy:
+  allow_implicit_invocation: false

@@ -1,6 +1,6 @@
 ---
 name: open-panopticon
-description: Opens panopticon the way the user works with it: in herdr, in the workspace of the canals checkout, one tab per lane, each with its Claude Code session on the left and that lane's feed on the right. Opens only the lanes not open yet. Use when the user asks to open, start or set up panopticon, or its lanes, sessions or feeds.
+description: Opens panopticon the way the user works with it: in herdr, in the workspace of the canals checkout, one tab per lane, each with its Claude Code session on the left and that lane's feed on the right. Opens only the lanes not open yet.
 disable-model-invocation: true
 environment: owned-machine
 audience: user
