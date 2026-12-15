@@ -48,6 +48,7 @@ NAMED_ONLY = {
     "learn-from-edits": "LEARN FROM EDITS GUIDELINES",
     "local-review": "LOCAL REVIEW GUIDELINES",
     "memory-check": "MEMORY CHECK GUIDELINES",
+    "open-panopticon": "OPEN PANOPTICON GUIDELINES",
     "open-pr": "OPEN PR GUIDELINES",
     "panopticon": "PANOPTICON GUIDELINES",
     "pr-from-review": "PR FROM REVIEW GUIDELINES",
