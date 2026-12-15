@@ -49,8 +49,8 @@ raw `gh` calls, which would miss whatever lives somewhere you did not look.
 
 The review builds on that history, so it never reads as if the user hadn't been there before:
 
-1. Never repeat a point anyone already made, bots included. When one still holds because it was never fixed, the comment says so and links the earlier one. When your finding adds to someone else's, open with "I agree with <name>" and give only what's new.
-2. Every answer to one of the user's comments gets a reply, under "Replies" below.
+1. Never repeat a point anyone already made, bots included. When one was never fixed, or your finding adds to it, open with "I agree with <name>", with the name linked to the earlier comment, as in "I agree with [Cursor](<url>)", and give only the point or what's new. Never a bare URL, and no "and it still holds": raising it again already says that.
+2. Every answer to one of the user's comments that doesn't settle the point gets a reply, under "Replies" below.
 
 ## Does it fix the ticket? (only when ticket context is provided)
 
@@ -106,11 +106,11 @@ On top of the standard:
 
 1. Name at most one identifier beyond what is already visible on the commented line, and only when the author cannot act without it. Every other name belongs in the reasoning. A path, a helper elsewhere that already does it right, the constant you are comparing against: each one is a thing the author must go and look up before they can finish reading the sentence. Having a pattern to copy is not a reason to name it, since "we already truncate this elsewhere" makes the same point, and the names are in the reasoning for the user to add if they want them.
 2. No numbers, unless the finding stops being true without them. A page count, a character limit, a row count, a version: the reader takes it on faith that some threshold exists, and its exact value changes nothing about what they do next. "A large document will not fit" is the same argument as "a 100 page document is past the 272k character limit", and asks nothing of the reader. Keep a number when the number is the finding: an off-by-one, a wrong constant, a limit the code sets too high. Every other number goes in the reasoning.
-3. Say what goes wrong, and what to do instead only when the author couldn't work it out from the problem. A stale comment, a duplicate, a contradiction or a needless line carries its own fix, so the comment stops at the problem. When a fix is needed, give one: no "or" with a second, and no tail saying what else it buys, like "so the tests can spy on it". Leave out how the finding was reached; that is what the reasoning is for.
+3. Say what goes wrong, and what to do instead only when the author couldn't work it out from the problem. A stale comment, a duplicate, a contradiction or a needless line carries its own fix, so the comment stops at the problem. When a fix is needed, give one: no "or" with a second, and no tail saying what else it buys, like "so the tests can spy on it". Leave out how the finding was reached; that is what the reasoning is for. So a comment is one or two lines: the problem, then the fix if it needs one. A line explaining how the problem comes about, or a further consequence of it, goes in the reasoning. The user cuts nearly every comment of three lines or more down to two, so a third line is only for a condition rule 6 says the finding can't lose.
 4. Investigative work is the one exception: reading logs, querying the database, re-running the code, putting an image through a pipeline. Name it only when the argument carries no weight without it, because the finding rests on what that work turned up and the author cannot see it in the diff. Whenever the code alone makes the case, the work goes unmentioned.
 5. When it is named, the opinion stays in the first person and the work is attributed to Claude: state the conclusion as "I think ...", then say what you had Claude do and what it found. For example: "I think this drops the last batch. I had Claude re-run the import against the staging dump, and the final 12 rows never landed."
 6. It must hold up alone. If compressing drops a condition that the finding depends on, keep the condition and cut something else, since a comment that is clear but wrong costs more than a long one.
-7. Put each sentence on its own line, with no period at the end, the way the user writes in GitHub. A claim and its reason can share a line, joined by "bc" or "so". The line breaks stand in for the blank lines the standard asks for.
+7. Put each sentence on its own line, with no period at the end, the way the user writes in GitHub. When a line only gives the reason for the one before it, join the two on one line with "bc" or "so" rather than breaking them. The line breaks stand in for the blank lines the standard asks for.
 8. A comment about a name, wording, a typo or formatting opens with "Nit:".
 
 What a comment that fails all of this looks like:
@@ -128,18 +128,18 @@ Comment on every detail, however minor, even when the verdict is APPROVE.
 
 ## Replies
 
-After the comments, continue the numbering with one reply for each of the user's comments that someone answered and the user hasn't answered since:
+After the comments, continue the numbering with one reply for each of the user's comments that someone answered without settling the point, and that the user hasn't answered since:
 
 ```
 7.
 Reply to: <URL of the last comment in that thread>
-Category: <only when the answer doesn't settle the point: the category it would get as a new comment>
+Category: <the category it would get as a new comment>
 Reasoning: <what the user said, what came back, and what the code at head shows>
 
 Reply: <the reply as it will be posted>
 ```
 
-When the answer settles the point, the reply is a short agreement. When it doesn't, or when the fix it describes is missing or wrong in the code at head, the reply answers it for real. Either way it follows the same rules as a comment, and an unsettled one counts toward the verdict like a comment of its category.
+When the answer settles the point, write no reply, whether the fix landed or the author's reason holds. No "Looks good", "Makes sense" or "Thanks": the user deletes every one. A reply is for an answer that doesn't settle the point, or a fix that is missing or wrong in the code at head. It answers it for real, follows the same rules as a comment, and counts toward the verdict like a comment of its category.
 
 ## Categories
 
