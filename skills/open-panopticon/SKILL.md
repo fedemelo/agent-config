@@ -14,10 +14,10 @@ Two tabs in the herdr workspace of `~/canals`, the repo the workspaces work on. 
 
 | Tab | Left pane | Right pane |
 | --- | --- | --- |
-| `panopticon work` | `/panopticon`: the work lane, everything but the PRs others asked the user to review | `panopticon feed --lane work`: the open decisions, under what that session says to the user |
-| `panopticon reviews` | `/panopticon reviews`: the reviews lane, the PRs others asked the user to review | `panopticon feed --lane reviews`: the review queue and the lane's decisions, under what that session says |
+| `panopticon work` | `/panopticon`: the work lane, everything but the PRs others asked the user to review | `panopticon feed --lane work`: the lane's open decisions, and nothing else |
+| `panopticon reviews` | `/panopticon reviews`: the reviews lane, the PRs others asked the user to review | `panopticon feed --lane reviews`: the reviews ready for the user apart from those not ready yet, each with its PR's number, author, approvers and title, then the lane's decisions |
 
-The user talks to each session on the left and reads the right to see what waits on them without asking. The ticks run under launchd whatever is open. The sessions are where judgment happens, and each listens to its lane's inbox.
+The user talks to each session on the left and reads the right to see what waits on them without asking. The feeds never repeat what the sessions say. The ticks run under launchd whatever is open. The sessions are where judgment happens, and each listens to its lane's inbox.
 
 ## Opening it
 
