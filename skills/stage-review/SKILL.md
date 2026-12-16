@@ -60,7 +60,7 @@ Outcome: review not pending
 5. `nothing placeable`: no finding and no reply could be staged, since none fit a line of the diff or a thread. Create no review, and give every finding in full after the line, so the user can post them by hand.
 6. `review not pending`: GitHub came back with a state other than `PENDING`, so the review is visible to the PR's author. Say so first after the line.
 
-A run that staged a review needs no line: panopticon learns it from GitHub. Any other way of stopping before staging, such as a command that fails, gets no line either, and panopticon takes it as a run that broke and asks the user. `rewrite` and `update` never open with a line.
+A run that staged a review needs no `Outcome:` line: panopticon learns it from GitHub. It opens with its verdict line instead (see "Report"). Any other way of stopping before staging, such as a command that fails, gets no line either, and panopticon takes it as a run that broke and asks the user. `rewrite` never opens with a line, and `update` opens only with its verdict line.
 
 ## Placing each comment
 
@@ -117,7 +117,13 @@ Never leave out `pullRequestReviewId`, which is what keeps the reply pending, an
 
 Load the [[environment]] skill. On an `owned-machine`, open `<PR url>/files` in the browser with `open`. In `devspaces`, the user's browser is elsewhere, so the link in the index is how they get there.
 
-The full review stays above, written out in local-review's format, even though the user doesn't read it. Writing the reasoning is what makes the findings and their categories hold up, and it is what you explain from later. Never shorten the review to save the user reading: the index below is what saves it.
+Open the reply with the verdict, on its own line with nothing before it and no formatting, since panopticon reads it from the start of the reply and shows it beside the review in its queue:
+
+```
+Verdict: <APPROVE, COMMENT or REQUEST CHANGES>. <one sentence saying why>
+```
+
+The full review follows, written out in local-review's format, even though the user doesn't read it. Writing the reasoning is what makes the findings and their categories hold up, and it is what you explain from later. Never shorten the review to save the user reading: the index below is what saves it.
 
 End with the index and nothing after it:
 
@@ -132,8 +138,6 @@ Replies:
 3. agreed      <path>:<line>
 4. MAJOR       <path>:<line>
 
-Verdict: <verdict>. <one sentence saying why>
-
 Reply with a number to get it explained and redrafted here.
 ```
 
@@ -141,7 +145,7 @@ Reply with a number to get it explained and redrafted here.
 2. Give each the category local-review gave it, and the full path and line, so the user can check that the comment they're looking at is the one the number names.
 3. Replies come after the comments, numbered on from them in the same order, with their thread's path and line, and `agreed` for one with no category.
 4. A finding or reply left out of the pending review gets its index number after the staged ones, marked `not staged` with the reason, and its full comment text below the line, since it isn't on GitHub for the user to read.
-5. If the head moved on since the reviewed commit, say so in one line above the verdict.
+5. If the head moved on since the reviewed commit, say so in one line just above the closing `Reply with a number` line.
 
 ## When the user replies with a number
 
@@ -245,7 +249,7 @@ The ids are the comments still exactly as drafted. Every other comment and reply
 7. Never submit the review, never post outside it, and never react to a comment or resolve a thread.
 8. panopticon notices the update and takes the new wording as drafted on its own, so unlike `rewrite` there is no `review-redrafted` command to run.
 
-Report in this shape, and nothing after it:
+Open the reply with the verdict line, as in "Report", for the review at the new head. Then report in this shape, and nothing after it:
 
 ```
 Updated the review of #<n> for <short head sha>, still pending:
@@ -263,8 +267,6 @@ Left alone, since you were editing it:
 5. <path>:<line>
 Not staged:
 6. MINOR       <path>:<line>  <reason>
-
-Verdict: <verdict>. <one sentence saying why>
 
 Reply with a number to get it explained and redrafted here.
 ```
