@@ -5,6 +5,7 @@
 | `panopticon items [--due] [--json]` | The user's work items by state. `--due` lists only the deferred items that wait on the user. `--json` gives each item's links, workspaces, summary, blocker, pick-up and why it waits, if it does |
 | `panopticon item show <item>` | One item as markdown: links, workspaces, state, summary |
 | `panopticon item new`, `item edit <item>` | Add an item by hand, or edit one in `$EDITOR` |
+| `panopticon item attach <item> <workspace>...` | Puts existing workspaces in the item, moving any from another item, and adds their PRs to its links. Use it when work began outside the item, such as in another session. `item edit` never changes workspaces |
 | `panopticon open <item>` | Opens the item's links in the browser |
 | `panopticon defer <item> --summary <file or -> [--blocker <b>] [--pick-up <p>]` | Records an approved summary and sets the item aside |
 | `panopticon done <item>` | Marks an item done |
