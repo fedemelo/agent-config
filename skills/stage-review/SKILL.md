@@ -117,7 +117,7 @@ Never leave out `pullRequestReviewId`, which is what keeps the reply pending, an
 
 Load the [[environment]] skill. On an `owned-machine`, open `<PR url>/files` in the browser with `open`. In `devspaces`, the user's browser is elsewhere, so the link in the index is how they get there.
 
-Open the reply with the verdict, on its own line with nothing before it and no formatting, since panopticon reads it from the start of the reply and shows it beside the review in its queue:
+Open the reply with the verdict, on a line of its own that starts with `Verdict: `, with no formatting such as `**` or `#` before it. panopticon shows it beside the review in its queue. It reads it from any line of the reply that starts this way, the last one if there are several, and never from a `Verdict:` inside a sentence. So never write a second such line, such as one quoting an earlier verdict:
 
 ```
 Verdict: <APPROVE, COMMENT or REQUEST CHANGES>. <one sentence saying why>
