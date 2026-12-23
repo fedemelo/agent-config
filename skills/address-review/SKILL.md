@@ -13,6 +13,8 @@ Whoever invoked this skill is the caller: the user in this session, or another s
 
 Every reply here is read by a person on the PR, and the caller posts it as written, so load the [[plain-english]] standard before writing any of them and follow it in full. That covers each reply, for a point fixed or not, each reply carried forward from an earlier pass, and every blocking question, since the caller pastes those onto the PR too. It governs prose only, never code, identifiers or quoted text.
 
+No line of a reply ends with a period, the way the user writes on GitHub. Sentences that share a line keep theirs.
+
 A reply never names anyone with `@`, a person's login or a bot's, and no line of it starts with `/`. Either one makes GitHub notify someone or makes a bot act, such as an AI reviewer answering its own tag, and the caller may post the reply unread. Refer to a person as "you" or by role, and to a bot's finding by what it says. A login that must appear goes in backticks.
 
 Push the fixes you are sure of as soon as they are committed, without waiting to be asked, even while other points are still open. The caller can still say not to push, and then the work stays as local commits. A push covers updating the branch and nothing further, so it comes with no re-review request and no comment about what changed.
