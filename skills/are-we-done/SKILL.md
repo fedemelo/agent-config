@@ -1,13 +1,13 @@
 ---
 name: are-we-done
-description: "Answers one question about the current session: can the user close it now and never come back? Answers yes, or no with everything they would lose or still have to do. Checks, changes nothing. Use when the user asks if they are done, if they can close the session or tab, or if anything is left."
+description: "Answers one question about the current session: can the user close it now and never come back? Answers yes, or no with everything they would lose or still have to do. Changes nothing, except to clear away the session's leftover trash when that is the only thing left. Use when the user asks if they are done, if they can close the session or tab, or if anything is left."
 disallowed-tools: Edit Write NotebookEdit
 audience: user
 ---
 
 The user wants to close this session and forget it. Find out if they can. A yes means they close the tab without reading further, so a wrong yes costs them work they never get back. A wrong no only costs a reply.
 
-**Change nothing.** Don't commit, push, stop processes or finish the work. Report, and the user decides what to do next in this session.
+**Change nothing**, with one exception below. Don't commit, push, stop processes or finish the work. Report, and the user decides what to do next in this session.
 
 ## Check
 
@@ -22,6 +22,17 @@ Go through the whole session, not only the last few turns. Check the state inste
 - **Knowledge that lives only here**: findings, numbers, reasons for a decision, or a plan that nothing outside this session records and that the user or a later session will need.
 - **Future work**: follow-ups the session found. Each one needs a home outside this session, like an issue, a note or a PR comment, or the user needs to come back here. If they need to come back, or a later session will need to reference this one, they must name it before closing: suggest a short name (`/rename <name>` in Claude Code, then `claude --resume` finds it).
 
+## Cleanup
+
+When the only thing missing is trash the session left behind, the session is done. Trash is a leftover the session itself created that holds nothing anyone needs and that nothing else uses: scratch files, temporary directories, a worktree or branch whose work is merged or pushed elsewhere. Anything holding unpushed or uncommitted work, or that you can't prove the session created, isn't trash: list it as missing instead.
+
+In that case, and only then, clear it away:
+
+1. Remove everything you can from here yourself.
+2. What you can't remove from inside the session, such as the worktree it runs in or the session itself, goes into one command for the user to paste into the terminal right after they exit. Join the steps with `&&` on one line, use absolute paths so it works from any directory, and don't make it ask anything.
+
+When anything else is missing, clean up nothing and list the trash with the other items.
+
 ## Answer
 
 Answer at once, with no preamble and no summary of the work.
@@ -31,6 +42,21 @@ If nothing is missing, reply with exactly:
 ```
 Yes, you can close it.
 ```
+
+If only trash was left and you removed all of it, reply with:
+
+```
+Yes. I cleaned up the leftovers: <what you removed>.
+```
+
+If some of it needs the user, reply with:
+
+```
+Yes, once you clean up. Exit, then run:
+<the command>
+```
+
+Name what you removed yourself, if anything, on a line before the command.
 
 Otherwise start with `No.` and list what's missing, the item that would cost the most if lost first. Each item is one line: what's missing, and the one thing to do about it.
 
